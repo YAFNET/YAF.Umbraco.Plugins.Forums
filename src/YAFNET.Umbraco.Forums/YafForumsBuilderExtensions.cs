@@ -1,37 +1,22 @@
-using System.IO.Compression;
-using System.Net;
-using System.Threading.RateLimiting;
-
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc.Routing;
-using Microsoft.AspNetCore.Razor.TagHelpers;
-using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.AspNetCore.ResponseCompression;
-using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 
 using Umbraco.Cms.Web.Common.ApplicationBuilder;
 
-using WebEssentials.AspNetCore.Pwa;
-
-using YAF.Configuration;
-using YAF.Core.Context;
 using YAF.Core.Extensions;
-using YAF.Core.Hubs;
 using YAF.RazorPages;
 using YAF.Types.Models.Identity;
 using YAF.Types.Objects;
 
 using YAF.Umbraco.Forums.Identity;
 using YAF.Umbraco.Forums.Middleware;
-using YAF.Umbraco.Forums.Pwa;
 
 namespace YAF.Umbraco.Forums;
 
@@ -61,80 +46,47 @@ public static class YafForumsBuilderExtensions
     }
 
     /// <summary>
-    /// Adds the YAF.NET services. This is the part of YAF's <c>AddYafCore</c> that works next to Umbraco:
-    /// without YAF's own identity cookie (the Umbraco members are the login) and without global localization.
+    /// Adds the YAF.NET services with Umbraco Members as the accounts: YAF's <c>AddYafCore</c> with the identity of
+    /// the host (no YAF cookie, the member cookie is the login), without YAF's global request localization.
     /// </summary>
     private static IServiceCollection AddYafForums(
         this IServiceCollection services,
         IConfiguration configuration,
         IHostEnvironment environment)
     {
-        var boardConfig = configuration.GetSection("BoardConfiguration").Get<BoardConfiguration>() ?? new BoardConfiguration();
-
         services.Configure<YafForumsOptions>(configuration.GetSection(YafForumsOptions.SectionName));
-
-        services.AddControllers();
-        services.AddSignalR();
 
         services.AddRazorPages(
             options => options.Conventions.AddAreaPageRoute(YafForumsOptions.Area, "/SiteMap", $"/{YafForumsOptions.Area}/Sitemap.xml"))
             .AddYafRazorPages((Microsoft.AspNetCore.Hosting.IWebHostEnvironment)environment);
 
-        services.AddResponseCompression(
-            options =>
-            {
-                options.EnableForHttps = true;
-                options.Providers.Add<BrotliCompressionProvider>();
-                options.Providers.Add<GzipCompressionProvider>();
-                options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(["image/svg+xml"]);
-            });
-        services.Configure<BrotliCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
-        services.Configure<GzipCompressionProviderOptions>(options => options.Level = CompressionLevel.Optimal);
-
-        services.AddYafExtensions();
-
-        services.AddProgressiveWebApp(
-            new PwaOptions
-            {
-                CacheId = "YAF.NET",
-                BaseRoute = $"/{YafForumsOptions.Area}/",
-                Strategy = ServiceWorkerStrategy.CustomStrategy,
-                RoutesToPreCache = $"/{YafForumsOptions.Area}",
-                RegisterServiceWorker = true,
-                RegisterWebmanifest = true,
-                CustomServiceWorkerStrategyFileName = "/js/serviceWorker.min.js"
-            });
-        ScopePwaTagHelpersToForum(services);
-
-        // the identity of the YAF users without a cookie scheme, Umbraco's member cookie is the login
+        // the identity of the YAF users without a cookie scheme, Umbraco's member cookie is the login;
+        // before AddYafCore, which keeps the services that are registered already (the sign-in manager of the bridge)
         services.AddIdentityCore<AspNetUsers>(options => options.Stores.MaxLengthForKeys = 128)
-            .AddUserManager<Microsoft.AspNetCore.Identity.AspNetUserManager<AspNetUsers>>()
+            .AddUserManager<AspNetUserManager<AspNetUsers>>()
             .AddRoles<AspNetRoles>()
             .AddSignInManager<MemberBridgeSignInManager>()
             .AddDefaultTokenProviders();
 
-        services.Configure<MailConfiguration>(configuration.GetSection("MailConfiguration"));
-        services.Configure<BoardConfiguration>(configuration.GetSection("BoardConfiguration"));
-        services.PostConfigure<BoardConfiguration>(options => options.Area = YafForumsOptions.Area);
-        services.Configure<VapidConfiguration>(configuration.GetSection("VapidConfiguration"));
+        AddYafCoreWithoutGlobalLocalization(services, configuration);
 
-        services.AddScoped(
-            x => x.GetRequiredService<IUrlHelperFactory>()
-                .GetUrlHelper(x.GetRequiredService<IHttpContextAccessor>().HttpContext.GetActionContext()));
+        services.PostConfigure<BoardConfiguration>(
+            options =>
+            {
+                options.Area = YafForumsOptions.Area;
 
-        services.AddSingleton<IUserIdProvider, NameUserIdProvider>();
-
-        if (boardConfig.UseRateLimiter)
-        {
-            AddRateLimiter(services, boardConfig);
-        }
+                // Umbraco Members are the accounts: YAF links its login to Account/Login (redirected to the member
+                // login page by AccountRedirectMiddleware) instead of its login box, and hides its own password,
+                // two-factor, email, account deletion and user creation/import features. It also does not register
+                // its service worker and web manifest, so they don't take over the Umbraco site.
+                options.HostManagesAccounts = true;
+            });
 
         services.Configure<UmbracoPipelineOptions>(
             options => options.AddFilter(
                 new UmbracoPipelineFilter("YAF.NET Forums")
                 {
                     PrePipeline = YafPipeline.PrePipeline,
-                    PreRouting = YafPipeline.PreRouting,
                     PostPipeline = YafPipeline.PostPipeline,
                     PostMapEndpoints = YafPipeline.MapEndpoints
                 }));
@@ -142,60 +94,22 @@ public static class YafForumsBuilderExtensions
         return services;
     }
 
-    private static void ScopePwaTagHelpersToForum(IServiceCollection services)
+    /// <summary>
+    /// <c>AddYafCore</c> sets YAF's languages as the request cultures of the whole application. Umbraco keeps its own:
+    /// YAF's languages are only used for the forum requests (<c>UseYafCoreForArea</c>).
+    /// </summary>
+    private static void AddYafCoreWithoutGlobalLocalization(IServiceCollection services, IConfiguration configuration)
     {
-        var pwaAssembly = typeof(PwaOptions).Assembly;
+        var localizationOptions = services.Where(IsRequestLocalizationOptions).ToHashSet();
 
-        var descriptors = services
-            .Where(d => d.ServiceType == typeof(ITagHelperComponent) && d.ImplementationType?.Assembly == pwaAssembly)
-            .ToList();
+        services.AddYafCore(configuration, $"/{YafForumsOptions.Area}", useHostIdentity: true);
 
-        foreach (var descriptor in descriptors)
+        foreach (var descriptor in services.Where(d => IsRequestLocalizationOptions(d) && !localizationOptions.Contains(d)).ToList())
         {
-            var implementationType = descriptor.ImplementationType;
-
             services.Remove(descriptor);
-            services.Add(
-                new ServiceDescriptor(
-                    typeof(ITagHelperComponent),
-                    sp => new ForumScopedTagHelperComponent(
-                        (ITagHelperComponent)ActivatorUtilities.CreateInstance(sp, implementationType),
-                        sp.GetRequiredService<IHttpContextAccessor>()),
-                    descriptor.Lifetime));
         }
     }
 
-    private static void AddRateLimiter(IServiceCollection services, BoardConfiguration boardConfig)
-    {
-        // the same policy as YAF's AddYafCore
-        services.AddRateLimiter(
-            rateOptions =>
-            {
-                rateOptions.AddPolicy(
-                    "fixed",
-                    context =>
-                    {
-                        var isAuthenticated = context.User.Identity?.IsAuthenticated;
-
-                        if (BoardContext.Current.IsAdmin || (isAuthenticated == true && BoardContext.Current.PageUser.NumPosts >=
-                                                             context.RequestServices.GetService<BoardSettings>()
-                                                                 .IgnoreSpamWordCheckPostCount))
-                        {
-                            return RateLimitPartition.GetNoLimiter(IPAddress.None);
-                        }
-
-                        return RateLimitPartition.GetFixedWindowLimiter(
-                            partitionKey: context.Connection.RemoteIpAddress,
-                            factory: _ => new FixedWindowRateLimiterOptions
-                            {
-                                PermitLimit = boardConfig.RateLimiterPermitLimit,
-                                Window = TimeSpan.FromSeconds(60),
-                                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                                QueueLimit = 2
-                            });
-                    });
-
-                rateOptions.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-            });
-    }
+    private static bool IsRequestLocalizationOptions(ServiceDescriptor descriptor) =>
+        descriptor.ServiceType == typeof(IConfigureOptions<RequestLocalizationOptions>);
 }

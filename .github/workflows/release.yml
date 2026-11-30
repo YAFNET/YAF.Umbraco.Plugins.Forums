@@ -83,7 +83,7 @@ jobs:
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '11.0.x'
+          dotnet-version: '10.0.x'
 
       # the whole solution, so a release fails if the sample site doesn't build anymore
       - name: Build

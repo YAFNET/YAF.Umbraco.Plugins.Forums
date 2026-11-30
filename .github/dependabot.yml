@@ -19,6 +19,9 @@ updates:
   ignore:
     # must match UmbracoAppLocalIcuVersion in the test site project, updated together with the Umbraco template
     - dependency-name: "Microsoft.ICU.ICU4C.Runtime"
+    # Umbraco 19 needs .NET 11, the plugin targets .NET 10 (Umbraco 18) like YAF.NET 4.1.1
+    - dependency-name: "Umbraco.Cms*"
+      update-types: ["version-update:semver-major"]
 - package-ecosystem: "github-actions"
   directory: "/"
   schedule:

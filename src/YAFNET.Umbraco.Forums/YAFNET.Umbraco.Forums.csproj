@@ -26,7 +26,6 @@
     <PackageReference Include="Umbraco.Cms.Web.Website" />
     <PackageReference Include="YAFNET.RazorPages" />
     <PackageReference Include="Autofac.Extensions.DependencyInjection" />
-    <PackageReference Include="BouncyCastle.Cryptography" />
   </ItemGroup>
 
   <ItemGroup>

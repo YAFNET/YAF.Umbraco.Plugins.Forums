@@ -43,7 +43,7 @@ Runs the [YAF.NET](https://yetanotherforum.net) forum inside an Umbraco site at 
 
    ```cmd
    dotnet add package YAFNET.Umbraco.Forums
-   dotnet add package YAFNET.Data.SqlServer   # or .Sqlite / .MySql / .PostgreSQL
+   dotnet add package YAFNET.Data.SqlServer   # or .Sqlite / .Sqlite.Data (ARM64) / .MySql / .PostgreSQL
    ```
 
 2. `Program.cs` — one line before `builder.Build()`:
@@ -77,7 +77,7 @@ Runs the [YAF.NET](https://yetanotherforum.net) forum inside an Umbraco site at 
    },
    "BoardConfiguration": {
      "BoardID": 1,
-     "ConnectionProviderName": "System.Data.SqlClient",
+     "ConnectionProviderName": "Microsoft.Data.SqlClient",   // must match the data provider package
      "DatabaseObjectQualifier": "yaf_",   // prefix of the YAF tables, so they can live in the Umbraco database
      "DatabaseOwner": "dbo",
      "UseRateLimiter": true,

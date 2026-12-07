@@ -19,6 +19,6 @@
     <PackageVersion Include="YAFNET.Core" Version="$(YafVersion)" />
     <PackageVersion Include="YAFNET.Data.Sqlite" Version="$(YafVersion)" />
     <PackageVersion Include="YAFNET.Data.SqlServer" Version="$(YafVersion)" />
-    <PackageVersion Include="Autofac.Extensions.DependencyInjection" Version="11.0.2" />
+    <PackageVersion Include="Autofac.Extensions.DependencyInjection" Version="11.0.3" />
   </ItemGroup>
 </Project>

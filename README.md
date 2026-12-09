@@ -13,7 +13,7 @@ Runs the [YAF.NET](https://yetanotherforum.net) forum inside an Umbraco site at 
 
 | | Version |
 |---|---|
-| Umbraco | 18 (.NET 10) — built against `18.3.2` |
+| Umbraco | 18 (.NET 10) — built against `18.3.3` |
 | YAF.NET | 4.1.1 (`YAFNET.RazorPages` + a data provider package) |
 
 ## How it works

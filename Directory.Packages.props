@@ -4,7 +4,7 @@
     <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
     <!-- Must match UmbracoAppLocalIcuVersion in the test site project. -->
     <UmbracoAppLocalIcuVersion Condition="'$(UmbracoAppLocalIcuVersion)' == ''">72.1.0.3</UmbracoAppLocalIcuVersion>
-    <UmbracoVersion>18.3.2</UmbracoVersion>
+    <UmbracoVersion>18.3.3</UmbracoVersion>
     <YafVersion>4.1.1</YafVersion>
   </PropertyGroup>
   <ItemGroup>

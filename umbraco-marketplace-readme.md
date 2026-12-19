@@ -3,8 +3,8 @@ with **single sign-on through Umbraco Members**: members log in once on the site
 
 | | Version |
 |---|---|
-| Umbraco | 18 (.NET 10) |
-| YAF.NET | 4.1.1 |
+| Umbraco | 19 (.NET 11) |
+| YAF.NET | 4.2.0 |
 
 ## Features
 

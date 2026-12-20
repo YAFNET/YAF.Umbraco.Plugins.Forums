@@ -4,7 +4,7 @@
 [![NuGet downloads](https://img.shields.io/nuget/dt/YAFNET.Umbraco.Forums.svg)](https://nuget.org/packages/YAFNET.Umbraco.Forums)
 [![Build](https://img.shields.io/github/actions/workflow/status/YAFNET/YAF.Umbraco.Plugins.Forums/build.yml?branch=main&label=build)](https://github.com/YAFNET/YAF.Umbraco.Plugins.Forums/actions/workflows/build.yml)
 [![Umbraco 19](https://img.shields.io/badge/Umbraco-19-3544B1?logo=umbraco&logoColor=white)](https://umbraco.com/products/umbraco-cms/)
-[![YAF.NET 4.2.0](https://img.shields.io/badge/YAF.NET-4.2.0-0d6efd)](https://github.com/YAFNET/YAFNET)
+[![YAF.NET 4.2.1](https://img.shields.io/badge/YAF.NET-4.2.1-0d6efd)](https://github.com/YAFNET/YAFNET)
 [![License](https://img.shields.io/github/license/YAFNET/YAF.Umbraco.Plugins.Forums)](https://github.com/YAFNET/YAF.Umbraco.Plugins.Forums/blob/main/LICENSE.md)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Me-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/w8tcha)
 
@@ -14,7 +14,7 @@ Runs the [YAF.NET](https://yetanotherforum.net) forum inside an Umbraco site at 
 | | Version |
 |---|---|
 | Umbraco | 19 (.NET 11) — built against `19.0.0` |
-| YAF.NET | 4.2.0 (`YAFNET.RazorPages` + a data provider package) |
+| YAF.NET | 4.2.1 (`YAFNET.RazorPages` + a data provider package) |
 
 ## How it works
 
@@ -129,7 +129,7 @@ Run the YAF install wizard at `/Forums` and use `forumadmin` as superuser name s
 - YAF's language switcher lists the site's request cultures, not YAF's languages (YAF's cultures are only applied
   inside the forum, so they don't change Umbraco's culture handling).
 
-## Workarounds for YAF 4.2.0 (candidates for upstream fixes)
+## Workarounds for YAF 4.2.1 (candidates for upstream fixes)
 
 - In area mode the RCL ships images below `/Forums/images`, but YAF links `/images/...` (e.g. the board logo) —
   missing `/images/*` files are served from `/Forums/images`.

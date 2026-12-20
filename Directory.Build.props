@@ -2,7 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <LangVersion>latest</LangVersion>
-    <Version>4.2.0</Version>
+    <Version>4.2.1</Version>
     <Authors>Ingo Herbote</Authors>
     <Copyright>Copyright © YetAnotherForum.NET</Copyright>
   </PropertyGroup>

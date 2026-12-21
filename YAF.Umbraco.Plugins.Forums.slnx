@@ -2,6 +2,10 @@
   <Folder Name="/samples/">
     <Project Path="samples/YAF.Umbraco.Forums.TestSite/YAF.Umbraco.Forums.TestSite.csproj" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Packages.props" />
+    <File Path="umbraco-marketplace-readme.md" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/YAFNET.Umbraco.Forums/YAFNET.Umbraco.Forums.csproj" />
   </Folder>

@@ -4,7 +4,7 @@ with **single sign-on through Umbraco Members**: members log in once on the site
 | | Version |
 |---|---|
 | Umbraco | 19 (.NET 11) |
-| YAF.NET | 4.2.1 |
+| YAF.NET | 4.2.2 |
 
 ## Features
 

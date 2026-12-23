@@ -1,0 +1,9 @@
+YAFNET.Umbraco.Forums (YAF.NET Forums for Umbraco)
+Copyright (C) 2026 Ingo Herbote
+https://www.yetanotherforum.net/
+
+YAFNET.Umbraco.Forums is licensed under the Apache License, Version 2.0 (see LICENSE.md).
+
+The package uses the NuGet packages of YAF.NET. The third-party components that
+are part of YAF.NET are listed in its NOTICE file:
+https://github.com/YAFNET/YAFNET/blob/master/NOTICE

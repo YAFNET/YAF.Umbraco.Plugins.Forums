@@ -1,6 +1,6 @@
 using YAF.Umbraco.Forums;
 
-WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(args);
 
 #if DEBUG
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
@@ -15,7 +15,7 @@ builder.CreateUmbracoBuilder()
 // YAF.NET forum under /Forums, single sign-on through Umbraco Members (also switches the container to Autofac)
 builder.AddYafForums();
 
-WebApplication app = builder.Build();
+var app = builder.Build();
 
 
 await app.BootUmbracoAsync();

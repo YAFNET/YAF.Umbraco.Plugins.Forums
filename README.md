@@ -138,3 +138,8 @@ Run the YAF install wizard at `/Forums` and use `forumadmin` as superuser name s
   (like `ImportForumUser`).
 - `AddYafCore` sets YAF's languages as the request cultures of the whole application, the plugin removes that
   registration again (`UseYafCoreForArea` uses YAF's languages for the forum requests only).
+
+## Trademarks
+
+Umbraco and the Umbraco logo are trademarks of Umbraco A/S. This project is not affiliated with or
+endorsed by Umbraco A/S.

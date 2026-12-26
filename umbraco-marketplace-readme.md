@@ -40,3 +40,8 @@ with **single sign-on through Umbraco Members**: members log in once on the site
 
 The full configuration reference, a sample site and the known limitations are in the
 [documentation on GitHub](https://github.com/YAFNET/YAF.Umbraco.Plugins.Forums#readme).
+
+## Trademarks
+
+Umbraco and the Umbraco logo are trademarks of Umbraco A/S. This project is not affiliated with or
+endorsed by Umbraco A/S.
